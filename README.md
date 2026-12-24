@@ -35,16 +35,50 @@ You can set all of this up in **Options**.
 
 ## Performance
 
-Compared with the Electron version, while playing a song (1 minute reading):
+Compared with the Electron version. Memory and CPU were measured while playing a song (1 minute reading):
 
-| | Electron | Rust | Difference |
-|:---|:---:|:---:|:---:|
-| Memory, main window | 443 MB | 362 MB | **18% less** |
-| Memory, mini player | 478 MB | 315 MB | **34% less** |
-| CPU, main window | 0.76% | 0.50% | **about 34% less** |
-| CPU, mini player | 0.30% | 0.17% | **about 43% less** |
+<table>
+  <tr>
+    <th></th>
+    <th></th>
+    <th>Electron</th>
+    <th>Rust</th>
+    <th>Difference</th>
+  </tr>
+  <tr>
+    <th align="left">Size</th>
+    <td colspan="3">Setup file and installed app</td>
+    <td align="right"><strong>over 95% less</strong></td>
+  </tr>
+  <tr>
+    <th rowspan="2" align="left">Memory</th>
+    <td>Main window</td>
+    <td align="right">443 MB</td>
+    <td align="right">362 MB</td>
+    <td align="right"><strong>18% less</strong></td>
+  </tr>
+  <tr>
+    <td>Mini player</td>
+    <td align="right">478 MB</td>
+    <td align="right">315 MB</td>
+    <td align="right"><strong>34% less</strong></td>
+  </tr>
+  <tr>
+    <th rowspan="2" align="left">CPU</th>
+    <td>Main window</td>
+    <td align="right">0.76%</td>
+    <td align="right">0.50%</td>
+    <td align="right"><strong>34% less</strong></td>
+  </tr>
+  <tr>
+    <td>Mini player</td>
+    <td align="right">0.30%</td>
+    <td align="right">0.17%</td>
+    <td align="right"><strong>43% less</strong></td>
+  </tr>
+</table>
 
-<sub>Each number is the average of one reading of about 1 minute, on Windows 11 with a Ryzen 7 5700X. It includes all of the app's processes. Your results may differ.</sub>
+<sub>Each memory and CPU number is the average of one reading of about 1 minute, on Windows 11 with a Ryzen 7 5700X. It includes all of the app's processes. Your results may differ.</sub>
 
 ## Screenshots
 
