@@ -40,6 +40,20 @@ for (const tab of tabs) {
   });
 }
 
+// Tabs at the top of a page, such as Host and Join. Returns a function that opens one.
+function connectPageTabs(pane, onShow) {
+  const pageTabs = byId(pane).querySelectorAll(".page-tab");
+  const show = (id) => {
+    for (const tab of pageTabs) {
+      tab.classList.toggle("active", tab.dataset.tab === id);
+      byId(tab.dataset.tab).hidden = tab.dataset.tab !== id;
+    }
+    onShow(id);
+  };
+  for (const tab of pageTabs) tab.addEventListener("click", () => show(tab.dataset.tab));
+  return show;
+}
+
 // App settings
 async function connectToggle(id, name, isEnabled, onChange = () => {}) {
   const toggle = byId(id);

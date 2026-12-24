@@ -159,6 +159,8 @@ svg { width: 16px; height: 16px; flex-shrink: 0; fill: currentColor; }
 .release-notes h4 { color: var(--text); font-size: 14px; }
 .release-notes h5 { margin: 12px 0 4px; color: #f43f5e; font-size: 12px; }
 .release-notes ul { padding-left: 18px; }
+.release-notes table { margin: 8px 0; border-collapse: collapse; }
+.release-notes :is(th, td) { padding: 5px 14px; border: 1px solid var(--border); text-align: left; }
 .release-notes strong { color: var(--text); font-weight: 600; }
 
 .switch {
@@ -246,10 +248,10 @@ svg { width: 16px; height: 16px; flex-shrink: 0; fill: currentColor; }
 .text-input:focus { border-color: var(--accent); outline: none; }
 .btn:disabled, .text-input:disabled, .switch:disabled { opacity: 0.45; cursor: default; }
 
-.party-tabs { display: inline-flex; gap: 4px; margin-bottom: 16px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
-.party-tab { min-width: 96px; padding: 7px 16px; border-radius: 7px; }
-.party-tab:hover { color: var(--text); }
-.party-tab.active { background: var(--accent-soft); color: #f43f5e; }
+.page-tabs { display: inline-flex; gap: 4px; margin-bottom: 16px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.page-tab { min-width: 96px; padding: 7px 16px; border-radius: 7px; }
+.page-tab:hover { color: var(--text); }
+.page-tab.active { background: var(--accent-soft); color: #f43f5e; }
 
 .host-form { padding: 16px; }
 .host-form .error { margin: 8px 0 0; }

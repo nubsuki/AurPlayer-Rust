@@ -27,20 +27,7 @@ async function tryParty(command, args) {
   return !failure;
 }
 
-// Host and Join tabs
-const partyTabs = document.querySelectorAll(".party-tab");
-
-function showPartyTab(id) {
-  for (const tab of partyTabs) {
-    tab.classList.toggle("active", tab.dataset.tab === id);
-    byId(tab.dataset.tab).hidden = tab.dataset.tab !== id;
-  }
-  loadParties();
-}
-
-for (const tab of partyTabs) {
-  tab.addEventListener("click", () => showPartyTab(tab.dataset.tab));
-}
+const showPartyTab = connectPageTabs("listen-along-pane", loadParties);
 
 onClick("choose-name", () => {
   showPartyTab("host-tab");

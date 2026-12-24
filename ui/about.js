@@ -24,7 +24,8 @@ function showUpdate(update) {
   byId("check-updates").hidden = true;
   byId("download-update").hidden = false;
   for (const mark of document.querySelectorAll(".update-mark")) mark.hidden = false;
-  showNotes(update);
+  byId("update-card").hidden = false;
+  showNotes("update-notes", update);
 }
 
 // Checks once on startup. Tries again if there is no internet yet, such as after login.
@@ -67,35 +68,30 @@ onClick("install-update", async () => {
   }
 });
 
-// What's New
+// Release notes of the installed version
 let notesLoaded = false;
 
-document.querySelector("[data-pane=about-pane]").addEventListener("click", async () => {
-  if (notesLoaded) return;
+connectPageTabs("about-pane", async (tab) => {
+  if (tab !== "release-notes-tab" || notesLoaded) return;
   notesLoaded = true;
+  const notes = byId("release-notes");
   try {
     const { current } = await invoke("check_releases");
-    // Keep the notes of an update that was found in the meantime.
-    if (byId("check-updates").hidden) return;
-    if (current) showNotes(current);
-    else showNotesMessage("There are no notes for this version yet.");
+    if (current) showNotes("release-notes", current);
+    else notes.textContent = "There are no notes for this version yet.";
   } catch (error) {
-    showNotesMessage(`Could not load the release notes: ${error}.`);
+    notes.textContent = `Could not load the release notes: ${error}.`;
     notesLoaded = false;
   }
 });
 
-function showNotesMessage(text) {
-  byId("release-notes").textContent = text;
-}
-
-function showNotes({ version, notes }) {
+function showNotes(id, { version, notes }) {
   const title = document.createElement("h4");
   title.textContent = `Version ${version}`;
-  byId("release-notes").replaceChildren(title, ...readNotes(notes));
+  byId(id).replaceChildren(title, ...readNotes(notes));
 }
 
-// Turns GitHub's text into headings, lists and paragraphs. Leaves out pictures.
+// Turns GitHub's text into headings, lists, tables and paragraphs. Leaves out pictures.
 function readNotes(notes) {
   const elements = [];
   let heading = null;
@@ -126,6 +122,18 @@ function readNotes(notes) {
     // Only shows headings that have something below them.
     if (heading) elements.push(heading);
     heading = null;
+
+    if (text.startsWith("|")) {
+      // The line below the header, such as |---|---|.
+      if (/^[|:\s-]+$/.test(text)) continue;
+      const isHeader = elements.at(-1)?.tagName !== "TABLE";
+      if (isHeader) elements.push(document.createElement("table"));
+      const row = document.createElement("tr");
+      const cells = text.replace(/^\||\|$/g, "").split("|");
+      row.append(...cells.map((cell) => add(isHeader ? "th" : "td", cell.trim())));
+      elements.at(-1).append(row);
+      continue;
+    }
 
     const [, item] = text.match(/^[-*]\s+(.*)/) ?? [];
     if (!item) {
