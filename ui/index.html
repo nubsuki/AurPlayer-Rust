@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AurPlayer</title>
+  <link rel="stylesheet" href="mini-player-themes.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+  <script src="listen-along.js" defer></script>
+  <script src="about.js" defer></script>
+</head>
+<body>
+  <header class="topbar" data-tauri-drag-region>
+    <img class="app-icon" src="icon.png" alt="">
+    <span class="app-title">AurPlayer</span>
+    <div class="divider"></div>
+
+    <button id="options" class="topbar-btn">
+      <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.44.17-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" /></svg>
+      Options
+    </button>
+    <button id="refresh" class="topbar-btn">
+      <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" /></svg>
+      Refresh
+    </button>
+    <button id="quit" class="topbar-btn danger">
+      <svg viewBox="0 0 16 16"><path d="M8.538 1.02a.5.5 0 1 0-.076.998 6 6 0 1 1-6.445 6.444.5.5 0 0 0-.997.076A7 7 0 1 0 8.538 1.02" /> <path d="M7.096 7.828a.5.5 0 0 0 .707-.707L2.707 2.025h2.768a.5.5 0 1 0 0-1H1.5a.5.5 0 0 0-.5.5V5.5a.5.5 0 0 0 1 0V2.732z" /></svg>
+      Quit
+    </button>
+
+    <div class="window-controls">
+      <button id="minimize" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button>
+      <button id="maximize" aria-label="Maximize"><svg viewBox="0 0 10 10"><path d="M.5.5h9v9h-9z"/></svg></button>
+      <button id="close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+    </div>
+  </header>
+
+  <div class="options-page">
+    <aside class="sidebar">
+      <h2 class="sidebar-title">Options</h2>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-pane="app-pane">
+          <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+          App Settings
+        </button>
+        <button class="nav-item" data-pane="mini-player-pane">
+          <svg viewBox="0 0 24 24"><path d="M19 7h-8v6h8V7zm2-4H3C1.9 3 1 3.9 1 5v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
+          Mini Player
+        </button>
+        <button class="nav-item" data-pane="listen-along-pane">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-4v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>
+          Listen Along
+        </button>
+        <button class="nav-item" data-pane="plugins-pane">
+          <svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>
+          Plugins
+        </button>
+        <button class="nav-item" data-pane="about-pane">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          About
+        </button>
+      </nav>
+      <button id="back" class="back-btn">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Back to Music
+      </button>
+    </aside>
+
+    <main id="app-pane" class="pane">
+      <h1 class="pane-title">App Settings</h1>
+      <p class="pane-subtitle">Control how the app behaves.</p>
+
+      <section class="card">
+        <h3 class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.17.99-4.12 2.58-5.42L6.17 5.17A8.93 8.93 0 0 0 3 12a9 9 0 0 0 18 0c0-2.74-1.23-5.18-3.17-6.83z"/></svg>
+          Startup
+        </h3>
+        <label class="toggle-row">
+          <span>
+            <span class="toggle-label">Start with system</span>
+            <span class="toggle-desc">Open automatically when you log in.</span>
+          </span>
+          <input type="checkbox" id="start-with-system" class="switch">
+        </label>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>
+          System Tray
+        </h3>
+        <label class="toggle-row">
+          <span>
+            <span class="toggle-label">Minimize to tray</span>
+            <span class="toggle-desc">Keep running in background when closed.</span>
+          </span>
+          <input type="checkbox" id="minimize-to-tray" class="switch">
+        </label>
+        <label class="toggle-row">
+          <span>
+            <span class="toggle-label">Mini player</span>
+            <span class="toggle-desc">Show a small player while the app is in the tray.</span>
+          </span>
+          <input type="checkbox" id="mini-player" class="switch">
+        </label>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+          Discord
+        </h3>
+        <label class="toggle-row">
+          <span>
+            <span class="toggle-label">Discord Rich Presence</span>
+            <span class="toggle-desc">Show the song you are playing on your Discord profile.</span>
+          </span>
+          <input type="checkbox" id="discord-status" class="switch">
+        </label>
+      </section>
+    </main>
+
+    <main id="mini-player-pane" class="pane" hidden>
+      <h1 class="pane-title">Mini Player</h1>
+      <p class="pane-subtitle">Control how the mini player looks and behaves.</p>
+
+      <section class="card">
+        <h3 class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18V4a8 8 0 0 1 0 16z"/></svg>
+          Theme
+        </h3>
+        <div class="themes" role="radiogroup" aria-label="Theme">
+          <label class="theme">
+            <input type="radio" name="mini-player-theme" value="glossy">
+            <span class="swatch theme-glossy"></span>
+            Glossy
+          </label>
+          <label class="theme">
+            <input type="radio" name="mini-player-theme" value="thumbnail">
+            <span class="swatch theme-thumbnail"></span>
+            Thumbnail
+          </label>
+          <label class="theme">
+            <input type="radio" name="mini-player-theme" value="midnight">
+            <span class="swatch theme-midnight"></span>
+            Midnight
+          </label>
+          <label class="theme">
+            <input type="radio" name="mini-player-theme" value="crimson">
+            <span class="swatch theme-crimson"></span>
+            Crimson
+          </label>
+          <label class="theme">
+            <input type="radio" name="mini-player-theme" value="emerald">
+            <span class="swatch theme-emerald"></span>
+            Emerald
+          </label>
+          <label class="theme">
+            <input type="radio" name="mini-player-theme" value="violet">
+            <span class="swatch theme-violet"></span>
+            Violet
+          </label>
+          <label class="theme">
+            <input type="radio" name="mini-player-theme" value="nord">
+            <span class="swatch theme-nord"></span>
+            Nord
+          </label>
+          <label class="theme">
+            <input type="radio" name="mini-player-theme" value="amber">
+            <span class="swatch theme-amber"></span>
+            Amber
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M19 7h-8v6h8V7zm2-4H3C1.9 3 1 3.9 1 5v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
+          Behavior
+        </h3>
+        <label class="toggle-row">
+          <span>
+            <span class="toggle-label">Always on top</span>
+            <span class="toggle-desc">Keep the mini player above all other windows.</span>
+          </span>
+          <input type="checkbox" id="mini-player-on-top" class="switch">
+        </label>
+      </section>
+
+      <h3 class="preview-title">Preview</h3>
+      <div id="mini-player-preview" class="preview">
+        <span class="preview-cover"></span>
+        <div class="preview-song">
+          <p>Song Title</p>
+          <p>Artist Name</p>
+        </div>
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </div>
+    </main>
+
+    <main id="listen-along-pane" class="pane" hidden>
+      <h1 class="pane-title">Listen Along</h1>
+      <p class="pane-subtitle">Listen to the same music together.</p>
+
+      <nav class="party-tabs">
+        <button class="party-tab active" data-tab="host-tab">Host</button>
+        <button class="party-tab" data-tab="join-tab">Join</button>
+      </nav>
+
+      <div id="host-tab">
+        <section class="card">
+          <form id="host-form" class="host-form">
+            <div class="host-header">
+              <span id="own-avatar"></span>
+              <div>
+                <p id="host-title" class="toggle-label"></p>
+                <p id="host-hint" class="toggle-desc"></p>
+              </div>
+            </div>
+            <div class="name-row">
+              <span class="name-field">
+                <input id="username" class="text-input" maxlength="24" placeholder="Your name" aria-label="Your name" spellcheck="false" autocomplete="off">
+                <span id="name-length"></span>
+              </span>
+              <button id="host-party" class="btn">Host</button>
+              <button id="stop-party" class="btn danger" type="button" hidden>Stop</button>
+            </div>
+            <p class="toggle-desc">3 to 24 letters, numbers, spaces, hyphens or underscores.</p>
+            <p id="host-error" class="error" role="alert"></p>
+          </form>
+          <dl id="party-info" class="party-info" hidden>
+            <dt>Code</dt>
+            <dd><span id="party-code"></span> <button id="copy-code" class="btn small">Copy</button></dd>
+            <dt>Listeners</dt>
+            <dd id="party-members"></dd>
+          </dl>
+          <label class="toggle-row party-auto-host">
+            <span>
+              <span class="toggle-label">Auto host on startup</span>
+              <span class="toggle-desc">Also hosts again after you leave someone else's party.</span>
+            </span>
+            <input type="checkbox" id="auto-host" class="switch">
+          </label>
+        </section>
+      </div>
+
+      <div id="join-tab" hidden>
+        <input id="party-search" type="search" class="text-input" placeholder="Search by host or party code" aria-label="Search parties" spellcheck="false">
+        <p id="name-needed" class="party-note">You need a name to join. <button id="choose-name" class="btn small">Choose a name</button></p>
+        <p id="join-message" class="party-note"></p>
+        <p id="join-error" class="error" role="alert"></p>
+        <p id="server-error" class="error" role="alert"></p>
+        <div id="party-list" class="party-list"></div>
+      </div>
+    </main>
+
+    <main id="plugins-pane" class="pane" hidden>
+      <h1 class="pane-title">Plugins</h1>
+      <p class="pane-subtitle">Plugins can see and change your YouTube Music page. Only add ones you trust.</p>
+
+      <section class="card">
+        <h3 class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>
+          Installed
+        </h3>
+        <div id="plugin-list"></div>
+      </section>
+
+      <p id="drop-zone" class="drop-zone">Drag a plugin's folder here to install or update it</p>
+      <p id="plugin-error" class="error" role="alert"></p>
+      <button id="open-plugins" class="btn">Open plugins folder</button>
+    </main>
+
+    <main id="about-pane" class="pane" hidden>
+      <h1 class="pane-title">About</h1>
+      <p class="pane-subtitle">App info and update check.</p>
+
+      <section class="card wide about">
+        <img class="about-icon" src="icon.png" alt="">
+        <h2 class="about-name">AurPlayer</h2>
+        <p class="about-desc">A simple desktop application for YouTube Music.</p>
+        <span id="app-version" class="about-version"></span>
+        <div class="about-actions">
+          <button id="open-github" class="btn">
+            <svg viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            View on GitHub
+          </button>
+          <button id="check-updates" class="btn primary">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            Check for Updates
+          </button>
+          <button id="download-update" class="btn primary" hidden>Download</button>
+        </div>
+        <p id="update-status" class="update-status" role="status"></p>
+        <p class="about-note">This is an independent open-source project and is not affiliated with, endorsed by, or sponsored by YouTube, Google LLC, or Alphabet Inc.</p>
+      </section>
+
+      <section class="card wide">
+        <h3 class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+          What's New
+        </h3>
+        <div id="release-notes" class="release-notes">Loading…</div>
+      </section>
+    </main>
+
+    <template id="open-party-card">
+      <article class="open-party">
+        <div class="party-now">
+          <img src="icon.png" alt="">
+          <div class="party-text">
+            <p class="party-song"></p>
+            <p class="party-artist"></p>
+          </div>
+        </div>
+        <p class="party-people">
+          <svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0h-1c1.2.8 2 2 2 3.5V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z"/></svg>
+          <span class="party-count"></span>
+          <span class="avatar-stack"></span>
+          <span class="party-listeners"></span>
+        </p>
+        <div class="party-footer">
+          <span class="host-avatar"></span>
+          <p>Hosted by <span class="party-host"></span></p>
+          <button class="btn small">Join</button>
+        </div>
+      </article>
+    </template>
+
+    <template id="plugin-card">
+      <article class="plugin">
+        <div class="plugin-header">
+          <span class="toggle-label"></span>
+          <button class="btn small danger">Uninstall</button>
+          <input type="checkbox" class="switch">
+        </div>
+        <p class="toggle-desc"></p>
+        <dl class="plugin-details"></dl>
+        <p class="plugin-status"></p>
+        <iframe class="plugin-panel" sandbox="allow-scripts"></iframe>
+      </article>
+    </template>
+  </div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  color-scheme: dark;
+  --text: #fff;
+  --text-dim: rgba(255, 255, 255, 0.72);
+}
+
+[hidden] { display: none !important; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100vh;
+  padding: 10px 12px 8px;
+  overflow: hidden;
+  background: var(--mini-background);
+  color: var(--text);
+  font: 12px "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+  cursor: default;
+}
+
+/* A shiny top edge. The blur is set in src-tauri/src/mini_player.rs. */
+.theme-glossy { box-shadow: inset 0 1px rgba(255, 255, 255, 0.3); }
+
+.theme-thumbnail { text-shadow: 0 1px 3px #000; }
+.theme-thumbnail #cover { display: none; }
+body:not(.theme-thumbnail) #background { display: none; }
+/* The song's image, darker so the text is easy to read. */
+#background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.45);
+}
+img { pointer-events: none; }
+
+header, footer { display: flex; align-items: center; gap: 10px; }
+
+#cover { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
+.song { flex: 1; min-width: 0; }
+.song p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#title { font-size: 13px; font-weight: 600; }
+#artist, #time { color: var(--text-dim); }
+
+button {
+  display: flex;
+  padding: 3px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+button:hover { background: rgba(255, 255, 255, 0.16); }
+button:focus-visible, #timeline:focus-visible { outline: 2px solid var(--mini-accent); }
+/* Locked in someone else's party. */
+button:disabled, #timeline:disabled { opacity: 0.35; pointer-events: none; }
+svg { width: 20px; height: 20px; fill: currentColor; }
+#expand { align-self: flex-start; }
+#expand svg { width: 16px; height: 16px; }
+
+/* Equal sides keep the controls in the middle. */
+footer { display: grid; grid-template-columns: 1fr auto 1fr; }
+.controls { display: flex; gap: 6px; }
+#play-pause svg { width: 24px; height: 24px; }
+#previous, #next { align-self: center; }
+#time { font-size: 11px; font-variant-numeric: tabular-nums; }
+
+body:not(.playing) .pause, body.playing .play { display: none; }
+
+#like { justify-self: end; }
+#like path { fill: none; stroke: currentColor; stroke-width: 2; }
+#like[aria-pressed="true"] { color: var(--mini-accent); }
+#like[aria-pressed="true"] path { fill: currentColor; }
+
+#timeline {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--mini-accent) var(--played, 0%), rgba(255, 255, 255, 0.28) 0);
+  cursor: pointer;
+}
+#timeline::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+}

@@ -1,0 +1,26 @@
+[package]
+name = "aurplayer"
+version = "1.0.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = "2.8"
+
+[dependencies]
+discord-rich-presence = "1.2"
+percent-encoding = "2"
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# `unstable` allows several webviews in one window: our top bar and YouTube Music.
+tauri = { version = "2.13", features = ["tray-icon", "unstable"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+# Both use the system's TLS, to keep the app small.
+tungstenite = { version = "0.30", features = ["native-tls"] }
+ureq = { version = "3.6", default-features = false, features = ["json", "native-tls-no-default"] }
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"

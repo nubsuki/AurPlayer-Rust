@@ -1,0 +1,19 @@
+/* The mini player's themes, also used by its preview in the options. */
+.theme-glossy {
+  --mini-background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 45%, transparent 46%),
+    rgba(12, 12, 22, 0.6);
+  --mini-accent: #e30b5c;
+  --mini-swatch: linear-gradient(135deg, #44444c, #24242a);
+}
+.theme-thumbnail {
+  --mini-background: #0c0c16;
+  --mini-accent: #e30b5c;
+  --mini-swatch: linear-gradient(135deg, #f97316, #be185d 50%, #4338ca);
+}
+.theme-midnight { --mini-background: #000; --mini-accent: #888; --mini-swatch: #000; }
+.theme-crimson { --mini-background: #0f0507; --mini-accent: #ff0033; --mini-swatch: #ff0033; }
+.theme-emerald { --mini-background: #050f08; --mini-accent: #10b981; --mini-swatch: #10b981; }
+.theme-violet { --mini-background: #0b0614; --mini-accent: #c084fc; --mini-swatch: #c084fc; }
+.theme-nord { --mini-background: #13171f; --mini-accent: #38bdf8; --mini-swatch: #38bdf8; }
+.theme-amber { --mini-background: #140e06; --mini-accent: #f59e0b; --mini-swatch: #f59e0b; }
