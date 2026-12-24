@@ -17,7 +17,7 @@ use crate::{settings::SettingsStore, window};
 
 /// The AurPlayer app on Discord. This is public, not a secret.
 const CLIENT_ID: &str = "1332344236015878314";
-const APP_URL: &str = "https://github.com/nubsuki/AurPlayer";
+const APP_URL: &str = "https://github.com/nubsuki/AurPlayer-Rust";
 /// Discord allows five changes every 20 seconds.
 const CHECK_INTERVAL: Duration = Duration::from_secs(5);
 /// Sends the same song again this often, to notice when Discord was restarted.
