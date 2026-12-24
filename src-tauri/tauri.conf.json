@@ -11,5 +11,10 @@
       "csp": "default-src 'self'; img-src 'self' https://*.googleusercontent.com https://*.ytimg.com https://*.ggpht.com https://api.dicebear.com; connect-src ipc: http://ipc.localhost; frame-src plugin: http://plugin.localhost"
     }
   },
-  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "windows": { "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico" } }
+  }
 }

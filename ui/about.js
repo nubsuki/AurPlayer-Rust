@@ -1,7 +1,6 @@
 // The About tab. Uses the helpers from main.js.
 invoke("get_version").then((version) => { byId("app-version").textContent = `Version ${version} · Rust Build`; });
 onClick("open-github", () => invoke("open_github"));
-onClick("download-update", () => invoke("open_latest_release"));
 
 onClick("check-updates", async () => {
   const button = byId("check-updates");
@@ -20,6 +19,34 @@ onClick("check-updates", async () => {
   button.disabled = false;
 });
 
+onClick("download-update", async () => {
+  const button = byId("download-update");
+  const status = byId("update-status");
+  button.disabled = true;
+  status.textContent = "Downloading…";
+  try {
+    const version = await invoke("download_update");
+    status.textContent = `Version ${version} is ready. Install it now? AurPlayer will close and open again.`;
+    button.hidden = true;
+    byId("install-update").hidden = false;
+  } catch (error) {
+    status.textContent = `Could not download the update: ${error}.`;
+  }
+  button.disabled = false;
+});
+
+window.__TAURI__.event.listen("update-progress", ({ payload }) => {
+  byId("update-status").textContent = `Downloading… ${payload}%`;
+});
+
+onClick("install-update", async () => {
+  try {
+    await invoke("install_update");
+  } catch (error) {
+    byId("update-status").textContent = `Could not install the update: ${error}.`;
+  }
+});
+
 // What's New
 let notesLoaded = false;
 
@@ -29,7 +56,7 @@ document.querySelector("[data-pane=about-pane]").addEventListener("click", async
   try {
     const { current } = await invoke("check_releases");
     // Keep the notes of an update that was found in the meantime.
-    if (!byId("download-update").hidden) return;
+    if (byId("check-updates").hidden) return;
     if (current) showNotes(current);
     else showNotesMessage("There are no notes for this version yet.");
   } catch (error) {

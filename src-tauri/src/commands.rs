@@ -203,16 +203,18 @@ pub fn check_releases(app: AppHandle) -> Result<Releases, String> {
 
 #[tauri::command]
 pub fn open_github() -> CommandResult {
-    open_url(updates::PROJECT)
+    tauri_plugin_opener::open_url(updates::PROJECT, None::<&str>).map_err(|e| e.to_string())
+}
+
+// Async, because it waits for the download.
+#[tauri::command(async)]
+pub fn download_update(app: AppHandle) -> Result<String, String> {
+    updates::download(&app)
 }
 
 #[tauri::command]
-pub fn open_latest_release() -> CommandResult {
-    open_url(updates::LATEST_RELEASE)
-}
-
-fn open_url(url: &str) -> CommandResult {
-    tauri_plugin_opener::open_url(url, None::<&str>).map_err(|e| e.to_string())
+pub fn install_update(app: AppHandle) -> CommandResult {
+    updates::install(&app)
 }
 
 #[tauri::command]

@@ -56,7 +56,8 @@ fn main() {
             commands::get_version,
             commands::check_releases,
             commands::open_github,
-            commands::open_latest_release,
+            commands::download_update,
+            commands::install_update,
             commands::show_options,
             commands::refresh,
             commands::quit,
@@ -65,6 +66,7 @@ fn main() {
             let settings = SettingsStore::load(app.path().app_config_dir()?);
             let tray_enabled = settings.get().minimize_to_tray;
             app.manage(settings);
+            app.manage(updates::Updater::default());
 
             // Must be before the window, which uses it.
             listen_along::start(app.handle().clone());
@@ -75,11 +77,13 @@ fn main() {
         })
         .build(tauri::generate_context!())
         .expect("failed to run AurPlayer")
-        .run(|app, event| {
-            if let RunEvent::ExitRequested { api, .. } = event {
+        .run(|app, event| match event {
+            RunEvent::ExitRequested { api, .. } => {
                 if listen_along::leave_before_exit(app) {
                     api.prevent_exit();
                 }
             }
+            RunEvent::Exit => updates::run_installer(app),
+            _ => {}
         });
 }
