@@ -192,7 +192,7 @@ pub fn open_plugins_folder(app: AppHandle) -> CommandResult {
 
 #[tauri::command]
 pub fn get_version(app: AppHandle) -> String {
-    updates::short(&app.package_info().version)
+    app.package_info().version.to_string()
 }
 
 // Async, because it waits for GitHub.

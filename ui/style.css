@@ -74,6 +74,9 @@ svg { width: 16px; height: 16px; flex-shrink: 0; fill: currentColor; }
 .topbar-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
 .topbar-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #f43f5e; }
 
+.update-mark { padding: 1px 7px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 600; }
+.nav-item .update-mark { margin-left: auto; }
+
 .window-controls { display: flex; height: 100%; margin-left: auto; }
 .window-controls button { width: 46px; }
 .window-controls svg { width: 10px; height: 10px; fill: none; stroke: currentColor; }

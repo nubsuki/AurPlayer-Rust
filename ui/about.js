@@ -1,4 +1,6 @@
 // The About tab. Uses the helpers from main.js.
+const STARTUP_RETRY = 60_000;
+
 invoke("get_version").then((version) => { byId("app-version").textContent = `Version ${version} · Rust Build`; });
 onClick("open-github", () => invoke("open_github"));
 
@@ -9,15 +11,33 @@ onClick("check-updates", async () => {
   status.textContent = "Checking…";
   try {
     const { update } = await invoke("check_releases");
-    status.textContent = update ? `Version ${update.version} is available.` : "You have the latest version.";
-    byId("download-update").hidden = !update;
-    button.hidden = update !== null;
-    if (update) showNotes(update);
+    if (update) showUpdate(update);
+    else status.textContent = "You have the latest version.";
   } catch (error) {
     status.textContent = `Could not check for updates: ${error}.`;
   }
   button.disabled = false;
 });
+
+function showUpdate(update) {
+  byId("update-status").textContent = `Version ${update.version} is available.`;
+  byId("check-updates").hidden = true;
+  byId("download-update").hidden = false;
+  for (const mark of document.querySelectorAll(".update-mark")) mark.hidden = false;
+  showNotes(update);
+}
+
+// Checks once on startup. Tries again if there is no internet yet, such as after login.
+async function checkOnStartup(retries = 3) {
+  try {
+    const { update } = await invoke("check_releases");
+    // The user may have found it already.
+    if (update && !byId("check-updates").hidden) showUpdate(update);
+  } catch {
+    if (retries > 0) setTimeout(checkOnStartup, STARTUP_RETRY, retries - 1);
+  }
+}
+checkOnStartup();
 
 onClick("download-update", async () => {
   const button = byId("download-update");

@@ -82,7 +82,7 @@ pub fn check(current: &Version) -> Result<Releases, String> {
     for release in releases {
         let Some(version) = parse(&release.tag_name) else { continue };
         let info = Release {
-            version: short(&version),
+            version: version.to_string(),
             notes: release.body.unwrap_or_default(),
             installer: release.assets.into_iter().find(|file| file.name.starts_with(INSTALLER)),
         };
@@ -162,12 +162,6 @@ pub fn run_installer(app: &AppHandle) {
             eprintln!("could not start the installer: {e}");
         }
     }
-}
-
-/// Shows 1.2.0 as 1.2.
-pub fn short(version: &Version) -> String {
-    let version = version.to_string();
-    version.strip_suffix(".0").unwrap_or(&version).to_owned()
 }
 
 /// Reads release names such as v1.2 or v1.2.3.
