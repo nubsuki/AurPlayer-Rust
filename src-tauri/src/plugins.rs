@@ -3,12 +3,14 @@
 
 use std::{
     collections::HashMap,
-    fs, io,
+    fs,
+    io::{self, Read, Seek},
     path::{Path, PathBuf},
 };
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
+use zip::ZipArchive;
 
 use crate::{settings::SettingsStore, window};
 
@@ -17,6 +19,8 @@ const PLUGIN_HOST: &str = "music.youtube.com";
 /// Where plugins put their status text in the page.
 const STATUS_VARIABLE: &str = "window.__aurplayerStatus";
 const MAX_STATUS_LENGTH: usize = 500;
+const MAX_ZIP_FILES: usize = 1000;
+const MAX_ZIP_BYTES: u64 = 100 * 1024 * 1024;
 
 #[derive(Deserialize)]
 struct Manifest {
@@ -99,12 +103,71 @@ pub fn list(app: &AppHandle) -> tauri::Result<Vec<PluginInfo>> {
     Ok(plugins.collect())
 }
 
-/// Copies a plugin into the plugins folder and turns it on. Skips subfolders.
+/// Installs a plugin's folder, or every plugin in a zip.
 pub fn install(app: &AppHandle, source: &Path) -> Result<(), String> {
-    let id = source.file_name().ok_or("not a plugin folder")?.to_string_lossy().into_owned();
-    if !source.is_dir() {
-        return Err(format!("{id} is not a folder: drop the plugin's whole folder"));
+    if source.is_dir() {
+        return install_folder(app, source);
     }
+    let name = source.file_name().unwrap_or_default().to_string_lossy();
+    if !name.to_lowercase().ends_with(".zip") {
+        return Err(format!("{name} is not a plugin: drop its zip or its whole folder"));
+    }
+
+    let unpacked = app.path().app_config_dir().map_err(|e| e.to_string())?.join("unpacked-plugins");
+    // Files from an earlier try that was interrupted.
+    let _ = fs::remove_dir_all(&unpacked);
+    let result = fs::File::open(source)
+        .map_err(|e| e.to_string())
+        .and_then(|zip| unpack(zip, &unpacked))
+        .map_err(|e| format!("could not read {name}: {e}"))
+        .and_then(|plugins| {
+            if plugins.is_empty() {
+                return Err(format!("there is no plugin in {name}"));
+            }
+            plugins.iter().try_for_each(|plugin| install_folder(app, plugin))
+        });
+    let _ = fs::remove_dir_all(&unpacked);
+    result
+}
+
+/// Unpacks every folder that has a `plugin.json`. Skips subfolders.
+fn unpack(zip: impl Read + Seek, target: &Path) -> Result<Vec<PathBuf>, String> {
+    let mut zip = ZipArchive::new(zip).map_err(|e| e.to_string())?;
+    if zip.len() > MAX_ZIP_FILES {
+        return Err("it has too many files".into());
+    }
+    let mut folders: HashMap<String, PathBuf> = HashMap::new();
+    let mut bytes_left = MAX_ZIP_BYTES;
+
+    for index in 0..zip.len() {
+        let file = zip.by_index(index).map_err(|e| e.to_string())?;
+        // Some Windows apps write `\` in zips.
+        let path = file.name().map_err(|e| e.to_string())?.replace('\\', "/");
+        let Some((parent, name)) = path.rsplit_once('/') else { continue };
+        let id = parent.rsplit('/').next().unwrap_or_default();
+        // Stops a zip from writing files outside the target folder.
+        if !is_file_name(name) || !is_file_name(id) {
+            continue;
+        }
+
+        // Numbered, because two folders can have the same name.
+        let number = folders.len().to_string();
+        let folder = folders
+            .entry(parent.to_owned())
+            .or_insert_with(|| target.join(number).join(id));
+        let write = || -> io::Result<u64> {
+            fs::create_dir_all(&*folder)?;
+            io::copy(&mut file.take(bytes_left + 1), &mut fs::File::create(folder.join(name))?)
+        };
+        let size = write().map_err(|e| format!("{name}: {e}"))?;
+        bytes_left = bytes_left.checked_sub(size).ok_or("it is too big")?;
+    }
+    Ok(folders.into_values().filter(|folder| folder.join("plugin.json").is_file()).collect())
+}
+
+/// Copies a plugin into the plugins folder and turns it on. Skips subfolders.
+fn install_folder(app: &AppHandle, source: &Path) -> Result<(), String> {
+    let id = source.file_name().ok_or("not a plugin folder")?.to_string_lossy().into_owned();
     load(source).map_err(|e| format!("{id} is not a plugin: {e}"))?;
 
     let target = folder(app).map_err(|e| e.to_string())?.join(&id);
@@ -260,4 +323,68 @@ fn read(path: &Path) -> Result<String, String> {
     let text = fs::read_to_string(path).map_err(|e| format!("could not read {name}: {e}"))?;
     // Some Windows editors add an invisible character at the start.
     Ok(text.trim_start_matches('\u{feff}').to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Cursor, Write};
+
+    use zip::{write::SimpleFileOptions, ZipWriter};
+
+    use super::*;
+
+    /// Unpacks a zip with these files, and returns the plugins and all written files.
+    fn unpack_files(test: &str, files: &[(&str, &str)]) -> (Vec<String>, usize) {
+        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+        for (name, text) in files {
+            zip.start_file(*name, SimpleFileOptions::default()).unwrap();
+            zip.write_all(text.as_bytes()).unwrap();
+        }
+        let target = std::env::temp_dir().join(format!("aurplayer-test-{test}"));
+        let _ = fs::remove_dir_all(&target);
+        let plugins = unpack(zip.finish().unwrap(), &target.join("inside")).unwrap();
+
+        let mut ids: Vec<_> = plugins
+            .iter()
+            .map(|plugin| plugin.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        ids.sort();
+        // Everything must be in the target folder.
+        let outside = fs::read_dir(&target).map_or(0, |entries| {
+            entries.filter(|entry| entry.as_ref().unwrap().file_name() != "inside").count()
+        });
+        let _ = fs::remove_dir_all(&target);
+        (ids, outside)
+    }
+
+    #[test]
+    fn finds_every_plugin_in_a_zip() {
+        let (ids, _) = unpack_files("plugins", &[
+            ("clean-ui/plugin.json", "{}"),
+            ("clean-ui/main.js", ""),
+            ("AurPlayer-Plugins-main/adblock/plugin.json", "{}"),
+            ("windows\\plugin.json", "{}"),
+            ("other/readme.txt", ""),
+            ("plugin.json", "{}"),
+        ]);
+        assert_eq!(ids, ["adblock", "clean-ui", "windows"]);
+    }
+
+    #[test]
+    fn keeps_files_inside_the_folder() {
+        let (ids, outside) = unpack_files("outside", &[
+            ("../plugin.json", "{}"),
+            ("../evil/plugin.json", "{}"),
+            ("a/../../plugin.json", "{}"),
+            ("a/..\\..\\main.js", ""),
+            ("C:/plugin.json", "{}"),
+        ]);
+        assert_eq!(ids, ["evil"]);
+        assert_eq!(outside, 0);
+    }
+
+    #[test]
+    fn refuses_other_files() {
+        assert!(unpack(Cursor::new(b"not a zip"), Path::new("unused")).is_err());
+    }
 }

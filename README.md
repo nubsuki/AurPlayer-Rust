@@ -27,7 +27,7 @@ This is the Rust version of [AurPlayer](https://github.com/nubsuki/AurPlayer), w
 - **Mini player**: a small player with 8 themes that shows while the app is in the tray.
 - **Listen Along**: host a party, or join an open one, and hear the same music at the same time. You can also see the open parties at [aurplayer.nubsuki.xyz](https://aurplayer.nubsuki.xyz).
 - **Discord Rich Presence**: shows your current song on your Discord profile.
-- **Plugins**: drag a plugin's folder into the app to install it.
+- **Plugins**: drag a plugin's zip or folder into the app to install it.
 - **System tray**: keeps the music playing when you close the window.
 - **Start with system**: opens the app when you log in.
 
