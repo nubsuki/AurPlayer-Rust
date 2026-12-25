@@ -101,6 +101,13 @@ document.querySelector(".themes").addEventListener("change", async ({ target }) 
 // Plugins
 const PANELS_URL = window.__TAURI__.core.convertFileSrc("", "plugin");
 const MAX_PANEL_HEIGHT = 400;
+// What panels can ask the app for.
+const PANEL_COMMANDS = {
+  load_settings: "load_plugin_settings",
+  save_settings: "save_plugin_settings",
+  load_shared: "load_plugin_shared",
+  tell: "tell_plugin",
+};
 
 const pluginsShown = () => optionsOpen && !byId("plugins-pane").hidden;
 
@@ -214,7 +221,17 @@ window.addEventListener("message", async ({ source, data }) => {
   } else if (data.type === "update") {
     const { script, details } = data;
     const error = await changePlugins("update_plugin", { id: panel.dataset.plugin, script, details });
-    source?.postMessage({ error }, "*");
+    source?.postMessage({ id: data.id, error }, "*");
+  } else if (data.type in PANEL_COMMANDS) {
+    const { settings, message } = data;
+    const answer = { id: data.id };
+    try {
+      const args = { id: panel.dataset.plugin, settings, message };
+      answer.result = await invoke(PANEL_COMMANDS[data.type], args);
+    } catch (error) {
+      answer.error = error;
+    }
+    source?.postMessage(answer, "*");
   }
 });
 

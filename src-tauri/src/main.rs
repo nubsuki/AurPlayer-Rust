@@ -5,7 +5,9 @@ mod discord;
 mod listen_along;
 mod mini_player;
 mod panels;
+mod plugin_server;
 mod plugins;
+mod secret;
 mod settings;
 mod socket_io;
 mod tray;
@@ -25,6 +27,7 @@ fn main() {
         }))
         .plugin(tauri_plugin_autostart::Builder::new().build())
         .register_uri_scheme_protocol(panels::SCHEME, panels::serve)
+        .register_asynchronous_uri_scheme_protocol(plugin_server::SCHEME, plugin_server::serve)
         .invoke_handler(tauri::generate_handler![
             commands::get_settings,
             commands::get_start_with_system,
@@ -52,6 +55,10 @@ fn main() {
             commands::uninstall_plugin,
             commands::update_plugin,
             commands::set_plugin_enabled,
+            commands::load_plugin_settings,
+            commands::save_plugin_settings,
+            commands::load_plugin_shared,
+            commands::tell_plugin,
             commands::open_plugins_folder,
             commands::get_version,
             commands::check_releases,

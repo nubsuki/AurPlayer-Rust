@@ -2,12 +2,14 @@
 
 use std::{collections::HashMap, path::PathBuf};
 
+use serde_json::Value;
 use tauri::{AppHandle, State};
 use tauri_plugin_autostart::ManagerExt;
 
 use crate::{
     listen_along::{self, OpenParty, Status},
     mini_player::{self, Control, PlayerState},
+    plugin_server::{self, PluginSettings},
     plugins::{self, Detail, PluginInfo},
     settings::{MiniPlayerTheme, Settings, SettingsStore},
     tray,
@@ -182,6 +184,29 @@ pub fn set_plugin_enabled(app: AppHandle, id: String, enabled: bool) -> CommandR
 
 fn reload_player(app: &AppHandle) -> CommandResult {
     window::reload_with_plugins(app).map_err(|e| e.to_string())
+}
+
+// Plugin panels use these, see `panel-api.js`.
+
+#[tauri::command]
+pub fn load_plugin_settings(app: AppHandle, id: String) -> Result<PluginSettings, String> {
+    plugin_server::load_settings(&app, &id)
+}
+
+#[tauri::command]
+pub fn save_plugin_settings(app: AppHandle, id: String, settings: PluginSettings) -> CommandResult {
+    plugin_server::save_settings(&app, &id, settings)
+}
+
+// Async, because it would freeze the app on the main thread.
+#[tauri::command(async)]
+pub fn load_plugin_shared(app: AppHandle, id: String) -> Result<Option<Value>, String> {
+    plugins::shared(&app, &id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn tell_plugin(app: AppHandle, id: String, message: Value) -> CommandResult {
+    plugins::tell(&app, &id, &message).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

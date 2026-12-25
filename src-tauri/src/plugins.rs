@@ -9,15 +9,21 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use tauri::{AppHandle, Manager};
 use zip::ZipArchive;
 
-use crate::{settings::SettingsStore, window};
+use crate::{plugin_server, settings::SettingsStore, window};
 
 /// Plugins only run on this site, so never on the Google sign-in page.
 const PLUGIN_HOST: &str = "music.youtube.com";
 /// Where plugins put their status text in the page.
 const STATUS_VARIABLE: &str = "window.__aurplayerStatus";
+/// Where plugins put data for their panel, and wait for its messages.
+const SHARED_VARIABLE: &str = "window.__aurplayerShared";
+const LISTENERS_VARIABLE: &str = "window.__aurplayerListeners";
+/// Gives scripts their `aurplayer` object. It uses the variables above.
+const API: &str = include_str!("plugin-api.js");
 const MAX_STATUS_LENGTH: usize = 500;
 const MAX_ZIP_FILES: usize = 1000;
 const MAX_ZIP_BYTES: u64 = 100 * 1024 * 1024;
@@ -39,6 +45,9 @@ struct Manifest {
     /// The sites that the panel may connect to.
     #[serde(default)]
     hosts: Vec<String>,
+    /// The only paths that the script may use on the user's server.
+    #[serde(default, rename = "serverPaths")]
+    server_paths: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -192,9 +201,10 @@ fn install_folder(app: &AppHandle, source: &Path) -> Result<(), String> {
     set_enabled(app, &id, true).map_err(|e| e.to_string())
 }
 
-/// Deletes a plugin's folder and its saved setting.
+/// Deletes a plugin's folder and its saved settings.
 pub fn uninstall(app: &AppHandle, id: &str) -> Result<(), String> {
     let path = find(app, id).ok_or("this plugin is not installed")?;
+    plugin_server::delete_settings(app, id)?;
     fs::remove_dir_all(path).map_err(|e| format!("could not delete {id}: {e}"))?;
     set_enabled(app, id, false).map_err(|e| e.to_string())
 }
@@ -211,7 +221,7 @@ pub fn update(
 
     let manifest_path = path.join("plugin.json");
     let write = || -> io::Result<()> {
-        let mut json: serde_json::Value = serde_json::from_str(&read(&manifest_path).map_err(io::Error::other)?)?;
+        let mut json: Value = serde_json::from_str(&read(&manifest_path).map_err(io::Error::other)?)?;
         json["details"] = serde_json::to_value(details)?;
         fs::write(path.join(&manifest.script), script)?;
         fs::write(&manifest_path, serde_json::to_string_pretty(&json)?)
@@ -223,6 +233,19 @@ pub fn update(
 /// The sites that a plugin's panel may connect to.
 pub fn hosts(app: &AppHandle, id: &str) -> Option<Vec<String>> {
     load(&find(app, id)?).ok().map(|(manifest, _)| manifest.hosts)
+}
+
+/// Checks that a plugin is on, and lists this path in its `plugin.json`.
+pub fn check_server_path(app: &AppHandle, id: &str, path: &str) -> Result<(), String> {
+    let plugin = find(app, id).ok_or("this plugin is not installed")?;
+    if !app.state::<SettingsStore>().get().enabled_plugins.contains(id) {
+        return Err("this plugin is off".into());
+    }
+    let (manifest, _) = load(&plugin)?;
+    if !manifest.server_paths.iter().any(|allowed| allowed == path) {
+        return Err(format!("{path} is not in \"serverPaths\""));
+    }
+    Ok(())
 }
 
 pub fn read_file(app: &AppHandle, id: &str, name: &str) -> Option<Vec<u8>> {
@@ -257,13 +280,12 @@ pub fn enabled_scripts(app: &AppHandle) -> tauri::Result<Vec<String>> {
 
 /// Makes a script run only on YouTube Music, and gives it the `aurplayer` object.
 fn wrap(id: &str, script: &str) -> String {
-    let id = serde_json::Value::from(id);
+    let id = Value::from(id);
+    let server = Value::from(plugin_server::URL);
     format!(
         r#"if (location.hostname === "{PLUGIN_HOST}") ((aurplayer) => {{
 {script}
-}})({{
-  setStatus: (text) => {{ ({STATUS_VARIABLE} ??= {{}})[{id}] = String(text); }},
-}});"#
+}})(({API})({id}, {server}));"#
     )
 }
 
@@ -276,7 +298,17 @@ pub fn statuses(app: &AppHandle) -> tauri::Result<HashMap<String, String>> {
     Ok(statuses)
 }
 
-fn find(app: &AppHandle, id: &str) -> Option<PathBuf> {
+/// What a plugin's script shared with its panel. Do not call on the main thread.
+pub fn shared(app: &AppHandle, id: &str) -> tauri::Result<Option<Value>> {
+    window::eval_music(app, &format!("{SHARED_VARIABLE}?.[{}]", Value::from(id)))
+}
+
+/// Sends a message from a plugin's panel to its script.
+pub fn tell(app: &AppHandle, id: &str, message: &Value) -> tauri::Result<()> {
+    window::run_in_music(app, &format!("{LISTENERS_VARIABLE}?.[{}]?.({message})", Value::from(id)))
+}
+
+pub fn find(app: &AppHandle, id: &str) -> Option<PathBuf> {
     let mut plugins = installed(app).ok()?.into_iter();
     plugins.find(|(installed, _)| installed == id).map(|(_, path)| path)
 }
@@ -308,6 +340,13 @@ fn load(plugin: &Path) -> Result<(Manifest, String), String> {
     };
     if !manifest.hosts.iter().all(is_host) {
         return Err("\"hosts\" must be plain names, such as example.com".into());
+    }
+    let is_path = |path: &String| {
+        path.starts_with('/')
+            && path.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '_' | '-'))
+    };
+    if !manifest.server_paths.iter().all(is_path) {
+        return Err("\"serverPaths\" must be plain paths, such as /api/download".into());
     }
     let script = read(&plugin.join(&manifest.script))?;
     Ok((manifest, script))

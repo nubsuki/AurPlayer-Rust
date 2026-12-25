@@ -7,6 +7,7 @@ edition = "2021"
 tauri-build = "2.8"
 
 [dependencies]
+base64 = "0.23"
 discord-rich-presence = "1.2"
 percent-encoding = "2"
 semver = "1"
@@ -25,4 +26,6 @@ zip = { version = "9", default-features = false, features = ["deflate-flate2-zli
 
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
+# Encrypts passwords.
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
 windows-core = "0.62"
