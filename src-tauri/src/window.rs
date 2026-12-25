@@ -18,7 +18,7 @@ use tauri::{
     WindowEvent,
 };
 
-use crate::{mini_player, plugins, settings::SettingsStore};
+use crate::{links, mini_player, plugins, settings::SettingsStore};
 
 const HOME: &str = "https://music.youtube.com/";
 /// Keep in sync with `--topbar-height` in `ui/style.css`.
@@ -132,8 +132,10 @@ pub fn wake_music(app: &AppHandle) -> tauri::Result<()> {
 }
 
 fn add_music(window: &Window, url: Url) -> tauri::Result<()> {
-    let mut music =
-        WebviewBuilder::new("music", WebviewUrl::External(url)).background_color(BACKGROUND);
+    let mut music = WebviewBuilder::new("music", WebviewUrl::External(url))
+        .background_color(BACKGROUND)
+        .on_navigation(links::on_navigation)
+        .on_new_window(|url, _| links::on_new_window(&url));
     for script in plugins::enabled_scripts(window.app_handle())? {
         music = music.initialization_script(script);
     }

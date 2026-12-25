@@ -2,6 +2,7 @@
 
 mod commands;
 mod discord;
+mod links;
 mod listen_along;
 mod mini_player;
 mod panels;
